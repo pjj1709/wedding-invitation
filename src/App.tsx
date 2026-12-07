@@ -2,10 +2,24 @@ import { useEffect, useState, type FormEvent } from 'react'
 import './App.css'
 import Directions from './Directions'
 import weddingPhoto from './assets/wedding-cover.jpg'
-import gardenPhoto from './assets/wedding-garden.jpg'
-import bouquetPhoto from './assets/wedding-bouquet.jpg'
-import veilPhoto from './assets/wedding-veil.jpg'
-import portraitPhoto from './assets/wedding-portrait.jpg'
+import galleryPhoto001 from './assets/wed-001.jpg'
+import galleryPhoto002 from './assets/wed-002.jpg'
+import galleryPhoto003 from './assets/wed-003.jpg'
+import galleryPhoto004 from './assets/wed-004.jpg'
+import galleryPhoto005 from './assets/wed-005.jpg'
+import galleryPhoto006 from './assets/wed-006.jpg'
+import galleryPhoto007 from './assets/wed-007.jpg'
+import galleryPhoto008 from './assets/wed-008.jpg'
+import galleryPhoto009 from './assets/wed-009.jpg'
+import galleryPhoto010 from './assets/wed-010.jpg'
+import galleryPhoto011 from './assets/wed-011.jpg'
+import galleryPhoto012 from './assets/wed-012.jpg'
+import galleryPhoto013 from './assets/wed-013.jpg'
+import galleryPhoto014 from './assets/wed-014.jpg'
+import galleryPhoto015 from './assets/wed-015.jpg'
+import galleryPhoto016 from './assets/wed-016.jpg'
+import galleryPhoto017 from './assets/wed-017.jpg'
+import familyPhoto from './assets/wed-018.jpg'
 import girlSilhouette from './assets/girl-sol.jpg'
 import manSilhouette from './assets/men-sol.jpg'
 
@@ -19,11 +33,28 @@ const invitation = {
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 const gallery = [
-  { src: gardenPhoto, alt: '꽃 아치 아래 선 커플' },
-  { src: bouquetPhoto, alt: '흰 꽃다발과 결혼반지' },
-  { src: veilPhoto, alt: '햇살에 비친 웨딩 베일' },
-  { src: portraitPhoto, alt: '손을 잡고 걷는 커플' },
-  { src: weddingPhoto, alt: '밝은 예식장으로 걸어가는 커플' },
+  galleryPhoto001, galleryPhoto002, galleryPhoto003, galleryPhoto004, galleryPhoto005,
+  galleryPhoto006, galleryPhoto007, galleryPhoto008, galleryPhoto009, galleryPhoto010,
+  galleryPhoto011, galleryPhoto012, galleryPhoto013, galleryPhoto014, galleryPhoto015,
+  galleryPhoto016, galleryPhoto017,
+].map((src, index) => ({ src, alt: `예비부부 웨딩 사진 ${String(index + 1).padStart(3, '0')}` }))
+const accountGroups = [
+  {
+    side: '신랑측',
+    holders: [
+      { name: '박정진', account: '3333-06-2881218', bank: '카카오뱅크' },
+      { name: '박복영', account: '166-011356-03-010', bank: 'IBK 기업' },
+      { name: '홍미자', account: '171227-52-008048', bank: '농협' },
+    ],
+  },
+  {
+    side: '신부측',
+    holders: [
+      { name: '윤수빈', account: '3333-16-0291249', bank: '카카오뱅크' },
+      { name: '윤재호', account: '245240-13-8321', bank: '국민은행' },
+      { name: '이은경', account: '110-462-773459', bank: '신한' },
+    ],
+  },
 ]
 
 const seoulDate = new Intl.DateTimeFormat('en-CA', {
@@ -210,7 +241,7 @@ function WeddingCalendar({ date }: { date: string }) {
                 <td key={weekday}>
                   {day === weddingDay ? (
                     <time className="wedding-calendar__selected" dateTime={date} aria-label={`${day}일, 결혼식`}>
-                      {day}
+                      <span>{day}</span>
                     </time>
                   ) : day}
                 </td>
@@ -225,12 +256,22 @@ function WeddingCalendar({ date }: { date: string }) {
 
 function App() {
   const [introVisible, setIntroVisible] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [copyFeedback, setCopyFeedback] = useState('')
 
   useEffect(() => {
     if (!introVisible) return
     const timer = window.setTimeout(() => setIntroVisible(false), 3800)
     return () => window.clearTimeout(timer)
   }, [introVisible])
+
+  async function copyAccountNumber(account: string, name: string) {
+    try {
+      await navigator.clipboard.writeText(account)
+      setCopyFeedback(`${name} 계좌번호를 복사했습니다.`)
+    } catch {
+      setCopyFeedback(`${name} 계좌번호 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.`)
+    }
+  }
 
   useEffect(() => {
     const preventPhotoContextMenu = (event: MouseEvent) => {
@@ -306,7 +347,7 @@ function App() {
           <span>27&nbsp; | &nbsp;04&nbsp; | &nbsp;10</span>
           <small>SATURDAY</small>
         </time>
-        <img className="invitation__photo" src={weddingPhoto} alt="밝은 예식장으로 함께 걸어가는 커플의 웨딩 샘플 사진" />
+        <img className="invitation__photo" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
         <h1 className="invitation__names">
           <span>{invitation.groom}</span>
           <span className="invitation__heart" aria-hidden="true">♥</span>
@@ -349,7 +390,7 @@ function App() {
             <p>박복영 · 홍미자 의 아들 정진</p>
             <p>윤재호 · 이은경 의 딸 수빈</p>
           </div>
-          <img className="invitation__photo" src={portraitPhoto} alt="손을 잡고 걷는 커플의 웨딩 샘플 사진" loading="lazy" />
+          <img className="invitation__photo" src={familyPhoto} alt="예비부부 웨딩 사진 018" loading="lazy" />
           <div className="invitation__details invitation__details--bottom">
             <time dateTime={invitation.date}>{invitation.dateLabel}</time>
             <p>{invitation.venue}</p>
@@ -357,18 +398,30 @@ function App() {
           </div>
         </section>
         <Directions />
-        <Guestbook />
         <section className="invitation__section" aria-labelledby="gift-title">
           <h2 id="gift-title">마음 전할 곳</h2>
           <div className="invitation__accounts">
-            {['신랑측', '신부측'].map(side => (
+            {accountGroups.map(({ side, holders }) => (
               <details key={side}>
                 <summary className="invitation__button">{side} 계좌번호 확인하기</summary>
-                <p>계좌 정보를 준비 중입니다.</p>
+                {holders.map(({ name, account, bank }) => (
+                  <div className="invitation__account-row" key={name}>
+                    <p>{name} 계좌 : {account} ({bank})</p>
+                    <button
+                      type="button"
+                      className="invitation__account-copy"
+                      onClick={() => void copyAccountNumber(account, name)}
+                    >
+                      복사
+                    </button>
+                  </div>
+                ))}
               </details>
             ))}
           </div>
+          <p className="guestbook__note" role="status">{copyFeedback}</p>
         </section>
+        <Guestbook />
       </div>
     </main>
   )

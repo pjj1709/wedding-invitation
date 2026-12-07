@@ -22,7 +22,12 @@
   width: min(115vw, 58rem);
   aspect-ratio: 1.55;
   border-radius: 44% 56% 54% 46%;
-  background: radial-gradient(ellipse at center, rgb(255 255 255 / 72%), rgb(232 209 210 / 25%) 58%, transparent 70%);
+  background:
+    radial-gradient(ellipse at 30% 28%, rgb(255 255 255 / 82%), transparent 54%),
+    radial-gradient(ellipse at 72% 42%, rgb(239 211 210 / 52%), transparent 58%),
+    radial-gradient(ellipse at 40% 74%, rgb(218 232 229 / 52%), transparent 58%);
+  background-position: 0% 20%, 100% 60%, 20% 100%;
+  background-size: 140% 140%, 150% 150%, 145% 145%;
   filter: blur(12px);
   transform: translate(-50%, -50%) rotate(-8deg);
   content: '';
@@ -232,7 +237,11 @@ img {
 }
 
 @keyframes ambient-light {
+  50% {
+    background-position: 100% 80%, 10% 30%, 80% 10%;
+  }
   to {
+    background-position: 20% 100%, 0% 80%, 100% 0%;
     transform: translate(-47%, -54%) rotate(-14deg);
   }
 }
@@ -330,14 +339,29 @@ img {
 }
 
 .wedding-calendar__selected {
+  position: relative;
   display: inline-grid;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 2.3rem;
+  height: 2.3rem;
   place-items: center;
-  border-radius: 50%;
-  background: #ba7e85;
   color: #fffaf8;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wedding-calendar__selected::before {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  color: #ba7e85;
+  content: '♥';
+  font-size: 2.35rem;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.wedding-calendar__selected span {
+  position: relative;
+  z-index: 1;
 }
 
 .invitation__countdown {
@@ -446,10 +470,33 @@ img {
   min-height: 2.75rem;
 }
 
-.invitation__accounts p {
+.invitation__account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+.invitation__account-row p {
+  min-width: 0;
+  margin: 0;
   color: #80656b;
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.invitation__account-copy {
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgb(169 111 120 / 38%);
+  border-radius: 1rem;
+  background: rgb(255 250 248 / 82%);
+  color: #7a5660;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
 }
 
 .invitation__details--bottom {
@@ -485,6 +532,47 @@ img {
   display: inline-block;
   margin-top: 0.75rem;
   padding-block: 0.5rem;
+}
+
+.directions__parking-label {
+  margin: 1rem 0 0.4rem;
+  color: #80656b;
+  font-size: 0.8rem;
+}
+
+.directions__map-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.25rem auto 0;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(119 82 93 / 12%);
+}
+
+.directions__transit {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.directions__transit-group {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.directions__transit-group h3 {
+  margin: 0;
+  color: #a96f78;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.directions__transit-group p {
+  margin: 0;
+  font-size: 0.8rem;
 }
 
 .directions__label {

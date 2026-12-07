@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import mapPhoto from './assets/directions-map.jpg'
 
 const venue = {
   name: '평택 JnJ 아트컨벤션웨딩홀',
@@ -117,6 +118,30 @@ export default function Directions() {
           <a className="invitation__button" href={naverNavigation}>네이버지도</a>
         </div>
       </nav>
+      <p className="directions__parking-label">주차 안내</p>
+      <img
+        className="directions__map-photo"
+        src={mapPhoto}
+        alt="예식장 주변 주차장 및 접근 안내 지도"
+        loading="lazy"
+      />
+      <div className="directions__transit">
+        <section className="directions__transit-group" aria-labelledby="transit-pyeongtaek-title">
+          <h3 id="transit-pyeongtaek-title">[1호선 평택역 1번출구]</h3>
+          <p>⊙ 마을버스 101번 - CGV평택소사점 하차 (도보 7분)</p>
+          <p>⊙ 버스 1361번, 1372번 - 지앤산부인과 하차 (도보 5분)</p>
+        </section>
+        <section className="directions__transit-group" aria-labelledby="transit-jije-title">
+          <h3 id="transit-jije-title">[SRT지제역 1번 출구]</h3>
+          <p>⊙ 버스 1000번, 1155번 - 배다리생태공원 서문 정류장 하차 (도보 2분)</p>
+        </section>
+        <section className="directions__transit-group" aria-labelledby="transit-shuttle-title">
+          <h3 id="transit-shuttle-title">[셔틀버스 이용시]</h3>
+          <p>⊙ 평택역 1번 출구(버스정류장 옆 노란색 셔틀버스)</p>
+          <p>ㆍ평택역 ↔ JnJ아트컨벤션 (매시 정각, 30분 운행)</p>
+          <p>※ 셔틀버스는 예식에 한해 운행합니다.</p>
+        </section>
+      </div>
       {navigationError && kakao && (
         <p role="status" className="guestbook__note">
           {navigationError} <a href={kakaoDirections}>카카오맵 길찾기</a>
