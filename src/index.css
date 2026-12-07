@@ -1,14 +1,28 @@
 :root {
   font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   line-height: 1.6;
-  color: #57454a;
-  background: #faf5f4;
+  color: #514d43;
+  background: var(--color-page);
+  --color-page: #f3f1e9;
+  --color-ink: #514d43;
+  --color-muted: #7e786b;
+  --color-olive: #75816b;
+  --color-olive-dark: #5d6955;
+  --color-surface: #d9ddca;
+  --color-cream: #f2f0e7;
+  --color-champagne: #b49a72;
+  --color-border: rgb(117 129 107 / 26%);
+  --color-edge-olive: rgb(147 160 126 / 54%);
+  --color-edge-champagne: rgb(199 179 143 / 40%);
+  --color-edge-sage: rgb(179 190 161 / 48%);
+  --color-calendar-heart: #cbd7c5;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
+  background: var(--color-page);
 }
 
 h1,

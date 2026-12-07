@@ -32,6 +32,9 @@ const invitation = {
 }
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
+const introDuration = 5800
+const colorThemes = ['ivory', 'sage', 'stone'] as const
+type ColorTheme = typeof colorThemes[number]
 const gallery = [
   galleryPhoto001, galleryPhoto002, galleryPhoto003, galleryPhoto004, galleryPhoto005,
   galleryPhoto006, galleryPhoto007, galleryPhoto008, galleryPhoto009, galleryPhoto010,
@@ -255,14 +258,81 @@ function WeddingCalendar({ date }: { date: string }) {
 }
 
 function App() {
+  const [colorTheme] = useState<ColorTheme>(
+    () => colorThemes[Math.floor(Math.random() * colorThemes.length)],
+  )
   const [introVisible, setIntroVisible] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [copyFeedback, setCopyFeedback] = useState('')
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null)
 
   useEffect(() => {
     if (!introVisible) return
-    const timer = window.setTimeout(() => setIntroVisible(false), 3800)
+    const timer = window.setTimeout(() => setIntroVisible(false), introDuration)
     return () => window.clearTimeout(timer)
   }, [introVisible])
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const state = window.history.state
+      if (
+        typeof state === 'object' &&
+        state !== null &&
+        'weddingGalleryIndex' in state &&
+        typeof state.weddingGalleryIndex === 'number' &&
+        state.weddingGalleryIndex >= 0 &&
+        state.weddingGalleryIndex < gallery.length
+      ) {
+        setActivePhotoIndex(state.weddingGalleryIndex)
+      } else {
+        setActivePhotoIndex(null)
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    if (activePhotoIndex === null) return
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const state = window.history.state
+      if (
+        typeof state === 'object' &&
+        state !== null &&
+        'weddingGalleryIndex' in state &&
+        state.weddingGalleryIndex === activePhotoIndex
+      ) {
+        window.history.back()
+      } else {
+        setActivePhotoIndex(null)
+      }
+    }
+
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [activePhotoIndex])
+
+  function openGalleryPhoto(index: number) {
+    window.history.pushState({ weddingGalleryIndex: index }, '', `#gallery-${index + 1}`)
+    setActivePhotoIndex(index)
+  }
+
+  function closeGalleryPhoto() {
+    if (activePhotoIndex === null) return
+    const state = window.history.state
+    if (
+      typeof state === 'object' &&
+      state !== null &&
+      'weddingGalleryIndex' in state &&
+      state.weddingGalleryIndex === activePhotoIndex
+    ) {
+      window.history.back()
+    } else {
+      setActivePhotoIndex(null)
+    }
+  }
 
   async function copyAccountNumber(account: string, name: string) {
     try {
@@ -327,7 +397,7 @@ function App() {
   }, [])
 
   return (
-    <main className="invitation">
+    <main className={`invitation invitation--theme-${colorTheme}`}>
       {introVisible && (
         <section className="invitation__intro" aria-label="웨딩 인트로">
           <p className="invitation__intro-kicker">THE BEGINNING OF FOREVER</p>
@@ -347,7 +417,7 @@ function App() {
           <span>27&nbsp; | &nbsp;04&nbsp; | &nbsp;10</span>
           <small>SATURDAY</small>
         </time>
-        <img className="invitation__photo" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
+        <img className="invitation__photo invitation__photo--hero" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
         <h1 className="invitation__names">
           <span>{invitation.groom}</span>
           <span className="invitation__heart" aria-hidden="true">♥</span>
@@ -370,7 +440,16 @@ function App() {
           <details className="invitation__album">
             <summary className="invitation__button">갤러리 더보기</summary>
             <div className="invitation__album-grid">
-              {gallery.map(photo => <a key={photo.src} href={photo.src}><img {...photo} loading="lazy" /></a>)}
+              {gallery.slice(3).map((photo, index) => (
+                <button
+                  key={photo.src}
+                  type="button"
+                  aria-label={`크게 보기: ${photo.alt}`}
+                  onClick={() => openGalleryPhoto(index + 3)}
+                >
+                  <img {...photo} loading="lazy" />
+                </button>
+              ))}
             </div>
           </details>
         </section>
@@ -423,6 +502,22 @@ function App() {
         </section>
         <Guestbook />
       </div>
+      {activePhotoIndex !== null && (
+        <div className="gallery-lightbox">
+          <button
+            type="button"
+            className="gallery-lightbox__backdrop"
+            aria-label="사진 보기 닫기"
+            onClick={closeGalleryPhoto}
+          />
+          <section className="gallery-lightbox__dialog" role="dialog" aria-modal="true" aria-label="갤러리 사진">
+            <button type="button" className="gallery-lightbox__close" onClick={closeGalleryPhoto}>
+              닫기
+            </button>
+            <img src={gallery[activePhotoIndex].src} alt={gallery[activePhotoIndex].alt} />
+          </section>
+        </div>
+      )}
     </main>
   )
 }
