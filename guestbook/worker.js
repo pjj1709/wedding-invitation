@@ -59,7 +59,7 @@ export default {
       const client = request.headers.get('CF-Connecting-IP') ?? 'local'
       if (request.method === 'GET' && !match) {
         if (!(await env.READ_LIMIT.limit({ key: client })).success) return json({ error: 'rate_limited' }, 429)
-        const { results } = await env.DB.prepare('SELECT id, name, message FROM guest_messages ORDER BY created_at DESC, id DESC LIMIT 100').all()
+        const { results } = await env.DB.prepare('SELECT id, name, message, avatar FROM guest_messages ORDER BY created_at DESC, id DESC LIMIT 100').all()
         return json(results)
       }
 
@@ -71,13 +71,25 @@ export default {
       const rate = await env.WRITE_LIMIT.limit({ key: client })
       if (!rate.success) return json({ error: 'rate_limited' }, 429)
       const body = await readBody(request)
-      if (!validText(body?.password, 8, 80)) return json({ error: 'invalid_input' }, 400)
+      if (!validText(body?.password, match ? 1 : 8, 80)) return json({ error: 'invalid_input' }, 400)
 
       if (match) {
         const id = match[1]
         if (!(await env.DELETE_LIMIT.limit({ key: id })).success) return json({ error: 'rate_limited' }, 429)
         const hash = await passwordKey(env.GUESTBOOK_SECRET, id, body.password)
-        const { meta } = await env.DB.prepare('DELETE FROM guest_messages WHERE id = ? AND password_key = ?').bind(id, hash).run()
+        let masterAuthorized = false
+        const master = env.GUESTBOOK_MASTER_DELETE_KEY
+        if (validText(master, 1, 80) && body.password.length === master.length &&
+            (await env.DELETE_LIMIT.limit({ key: 'master-delete' })).success) {
+          const expected = await passwordKey(env.GUESTBOOK_SECRET, id, master)
+          let difference = 0
+          for (let index = 0; index < hash.length; index++) {
+            difference |= hash.charCodeAt(index) ^ expected.charCodeAt(index)
+          }
+          masterAuthorized = difference === 0
+        }
+        const { meta } = await env.DB.prepare('DELETE FROM guest_messages WHERE id = ? AND (password_key = ? OR ? = 1)')
+          .bind(id, hash, Number(masterAuthorized)).run()
         return meta.changes ? new Response(null, { status: 204, headers }) : json({ error: 'invalid_password' }, 403)
       }
 
@@ -85,11 +97,15 @@ export default {
       const message = typeof body.message === 'string' ? body.message.trim() : ''
       if (body.website !== '' && body.website !== undefined) return json({ error: 'invalid_input' }, 400)
       if (!validText(name, 1, 40) || !validText(message, 1, 500)) return json({ error: 'invalid_input' }, 400)
+      const avatar = body.avatar ?? null
+      if (avatar !== null && (typeof avatar !== 'string' || avatar !== avatar.trim() || !/^(woman|man):([0-9]|1[0-9]|2[0-3])$/.test(avatar))) {
+        return json({ error: 'invalid_input' }, 400)
+      }
       const id = crypto.randomUUID()
       const hash = await passwordKey(env.GUESTBOOK_SECRET, id, body.password)
-      await env.DB.prepare('INSERT INTO guest_messages (id, name, message, password_key, created_at) VALUES (?, ?, ?, ?, ?)')
-        .bind(id, name, message, hash, Date.now()).run()
-      return json({ id, name, message }, 201)
+      await env.DB.prepare('INSERT INTO guest_messages (id, name, message, password_key, created_at, avatar) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind(id, name, message, hash, Date.now(), avatar).run()
+      return json({ id, name, message, avatar }, 201)
     } catch {
       return json({ error: 'unavailable' }, 503)
     }

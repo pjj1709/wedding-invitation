@@ -69,6 +69,8 @@ GitHub 저장소의 **Settings → Secrets and variables → Actions → Variabl
 1. Cloudflare 계정으로 `npx.cmd wrangler login`을 실행하고, 프로젝트 루트에서 `npx.cmd wrangler d1 create wedding-guestbook --config guestbook/wrangler.jsonc`로 D1을 생성합니다. 생성된 ID로 `guestbook/wrangler.jsonc`의 `database_id`를 교체합니다.
 2. `npx.cmd wrangler d1 migrations apply wedding-guestbook --remote --config guestbook/wrangler.jsonc`로 테이블을 생성합니다.
 3. `npx.cmd wrangler deploy --config guestbook/wrangler.jsonc`로 Worker를 배포한 후 `npx.cmd wrangler secret put GUESTBOOK_SECRET --config guestbook/wrangler.jsonc`으로 충분히 긴 무작위 비밀값을 등록합니다. 이 값을 바꾸면 기존 글의 삭제 비밀번호 검증에 영향을 줍니다.
+
+운영자가 공용 삭제키를 사용하려면 `npx.cmd wrangler secret put GUESTBOOK_MASTER_DELETE_KEY --config guestbook/wrangler.jsonc`를 실행하고 대화형 입력창에 키를 입력합니다. 운영 Worker에서 글별 삭제 양식에 공용 키를 입력하면 해당 글을 삭제할 수 있습니다.
 4. GitHub 저장소 **Settings → Secrets and variables → Actions → Variables**에서 `VITE_GUESTBOOK_API_URL`을 만들고 Worker의 `https://…workers.dev` 주소를 입력합니다. 이후 GitHub Actions 배포를 실행합니다.
 5. 공개 청첩장에서 테스트 글을 작성하고, 별도 브라우저에서 같은 글을 읽고 삭제할 수 있는지 확인합니다.
 

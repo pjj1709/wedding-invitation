@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './App.css'
 import Directions from './Directions'
+import { GuestAvatar, GuestGarden, type GuestMessage } from './GuestGarden'
 import weddingPhoto from './assets/wedding-cover.jpg'
 import galleryPhoto001 from './assets/wed-001.jpg'
 import galleryPhoto002 from './assets/wed-002.jpg'
@@ -32,7 +33,7 @@ const invitation = {
 }
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
-const introDuration = 5800
+const introDuration = 6400
 const colorThemes = ['ivory', 'sage', 'stone'] as const
 type ColorTheme = typeof colorThemes[number]
 const gallery = [
@@ -86,11 +87,17 @@ function Countdown({ date }: { date: string }) {
   return <p className="invitation__countdown">{days === 0 ? 'D-DAY' : `D${days > 0 ? '-' : '+'}${Math.abs(days)}`}</p>
 }
 
-type GuestMessage = { id: string; name: string; message: string }
-const apiUrl = import.meta.env.VITE_GUESTBOOK_API_URL?.trim().replace(/\/+$/, '')
+const localGuestbook = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+const apiUrl = localGuestbook ? undefined : import.meta.env.VITE_GUESTBOOK_API_URL?.trim().replace(/\/+$/, '')
+const sampleMessages: GuestMessage[] = [
+  { id: 'sample-1', name: '하늘', message: '두 분의 새로운 시작을 축하해요!', avatar: 'woman:7' },
+  { id: 'sample-2', name: '나무', message: '늘 웃음 가득한 날들이 이어지길!', avatar: 'man:14' },
+]
 
 function Guestbook() {
-  const [messages, setMessages] = useState<GuestMessage[]>([])
+  const localPasswords = useRef(new Map<string, string>())
+  const [messages, setMessages] = useState<GuestMessage[]>(localGuestbook ? sampleMessages : [])
+  const [avatar, setAvatar] = useState<string>()
   const [loading, setLoading] = useState(Boolean(apiUrl))
   const [loadError, setLoadError] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -121,13 +128,32 @@ function Guestbook() {
 
   async function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!apiUrl || pending) return
+    if ((!apiUrl && !localGuestbook) || pending) return
     const form = event.currentTarget
     const data = new FormData(form)
     const name = String(data.get('name')).trim()
     const message = String(data.get('message')).trim()
+    const password = String(data.get('password') ?? '')
     if (!name || !message) {
       setFeedback('이름과 메시지를 입력해 주세요.')
+      return
+    }
+    if (!avatar) {
+      setFeedback('여자 또는 남자를 선택해 캐릭터를 만들어 주세요.')
+      return
+    }
+
+    function addMessage(entry: GuestMessage) {
+      setMessages(current => [entry, ...current].slice(0, 100))
+      form.reset()
+      setAvatar(undefined)
+      setFeedback('축하 메시지를 남겼어요. 정원에서 내 캐릭터를 확인해 보세요.')
+    }
+
+    if (!apiUrl) {
+      const id = crypto.randomUUID()
+      localPasswords.current.set(id, password)
+      addMessage({ id, name, message, avatar })
       return
     }
 
@@ -136,17 +162,14 @@ function Guestbook() {
       const response = await fetch(`${apiUrl}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, message, password: data.get('password'), website: data.get('website') }),
+        body: JSON.stringify({ name, message, avatar, password, website: data.get('website') }),
       })
       if (response.status === 429) {
         setFeedback('요청이 많습니다. 잠시 후 다시 시도해 주세요.')
         return
       }
       if (!response.ok) throw new Error('Could not save message')
-      const entry = await response.json() as GuestMessage
-      setMessages(current => [entry, ...current].slice(0, 100))
-      form.reset()
-      setFeedback('축하 메시지를 저장했습니다.')
+      addMessage(await response.json() as GuestMessage)
     } catch {
       setFeedback('메시지를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
     } finally {
@@ -156,8 +179,19 @@ function Guestbook() {
 
   async function deleteMessage(event: FormEvent<HTMLFormElement>, entry: GuestMessage) {
     event.preventDefault()
-    if (!apiUrl || pending) return
+    if (pending) return
     const password = String(new FormData(event.currentTarget).get('deletePassword'))
+    if (!apiUrl) {
+      if (localPasswords.current.get(entry.id) !== password) {
+        setFeedback('비밀번호를 확인해 주세요.')
+        return
+      }
+      localPasswords.current.delete(entry.id)
+      setMessages(current => current.filter(message => message.id !== entry.id))
+      setDeleteId(undefined)
+      setFeedback('축하 메시지를 삭제했습니다.')
+      return
+    }
     setPending(true)
     try {
       const response = await fetch(`${apiUrl}/messages/${encodeURIComponent(entry.id)}`, {
@@ -187,7 +221,8 @@ function Guestbook() {
   return (
     <section className="invitation__section" aria-labelledby="guestbook-title">
       <h2 id="guestbook-title">축하 메시지</h2>
-      <p className="guestbook__note">{apiUrl ? '작성자 이름과 메시지가 청첩장 방문자에게 공개됩니다.' : '공유 방명록 연결을 준비 중입니다.'}</p>
+      <p className="guestbook__note">{localGuestbook ? '로컬 체험용입니다. 새로고침하면 작성한 메시지가 초기화됩니다.' : apiUrl ? '작성자 이름, 메시지, 캐릭터가 청첩장 방문자에게 공개됩니다.' : '공유 방명록 연결을 준비 중입니다.'}</p>
+      <GuestGarden key={messages[0]?.id} messages={messages} />
       {loading && <p role="status" className="guestbook__note">축하 메시지를 불러오는 중입니다.</p>}
       {loadError && <button type="button" className="invitation__button" onClick={() => {
         setLoadError(false)
@@ -199,7 +234,15 @@ function Guestbook() {
         <label>이름<input name="name" required maxLength={40} autoComplete="name" /></label>
         <label>삭제용 비밀번호 (8자 이상)<input name="password" type="password" required minLength={8} maxLength={80} autoComplete="new-password" /></label>
         <label>메시지<textarea name="message" required maxLength={500} rows={4} /></label>
-        <button className="invitation__button" disabled={!apiUrl || loading || loadError || pending}>축하 메시지 남기기</button>
+        <fieldset className="guestbook__avatar-picker" disabled={pending}>
+          <legend>캐릭터 선택</legend>
+          {([['woman', '여자'], ['man', '남자']] as const).map(([style, label]) => (
+            <button key={style} type="button" aria-pressed={avatar?.startsWith(style + ':') ?? false}
+              onClick={() => setAvatar(`${style}:${Math.floor(Math.random() * 24)}`)}>{label}</button>
+          ))}
+          {avatar && <span role="img" aria-label="생성된 캐릭터"><GuestAvatar avatar={avatar} /></span>}
+        </fieldset>
+        <button className="invitation__button" disabled={(!apiUrl && !localGuestbook) || loading || loadError || pending}>축하 메시지 남기기</button>
       </form>
       <p role="status" className="guestbook__note">{feedback}</p>
       <ul className="guestbook__messages">
@@ -213,7 +256,9 @@ function Guestbook() {
                 <button className="invitation__button" disabled={pending}>메시지 삭제</button>
                 <button type="button" className="invitation__button" onClick={() => setDeleteId(undefined)}>취소</button>
               </form>
-            ) : <button type="button" className="guestbook__delete" onClick={() => { setDeleteId(entry.id); setFeedback('') }}>삭제</button>}
+            ) : (!localGuestbook || !entry.id.startsWith('sample-')) && (
+              <button type="button" className="guestbook__delete" onClick={() => { setDeleteId(entry.id); setFeedback('') }}>삭제</button>
+            )}
           </li>
         ))}
       </ul>
@@ -399,18 +444,52 @@ function App() {
   return (
     <main className={`invitation invitation--theme-${colorTheme}`}>
       {introVisible && (
-        <section className="invitation__intro" aria-label="웨딩 인트로">
-          <p className="invitation__intro-kicker">THE BEGINNING OF FOREVER</p>
-          <div className="invitation__intro-couple" aria-hidden="true">
-            <img className="invitation__intro-person invitation__intro-person--bride" src={girlSilhouette} alt="" />
-            <span className="invitation__intro-heart">♥</span>
-            <img className="invitation__intro-person invitation__intro-person--groom" src={manSilhouette} alt="" />
-          </div>
-          <p className="invitation__intro-names">{invitation.groom} <span>♥</span> {invitation.bride}</p>
-          <button type="button" className="invitation__intro-skip" onClick={() => setIntroVisible(false)}>
-            청첩장 보기
-          </button>
-        </section>
+        <button
+          type="button"
+          className="invitation__intro"
+          aria-label="인트로 건너뛰기"
+          onClick={() => setIntroVisible(false)}
+        >
+          <span className="invitation__intro-kicker">THE BEGINNING OF FOREVER</span>
+          <svg className="invitation__intro-heart" viewBox="0 0 400 350" aria-hidden="true">
+            <defs>
+              <clipPath id="intro-heart-left">
+                <path d="M200 82 C151 -2 27 19 27 116 C27 194 112 256 200 322 Z" />
+              </clipPath>
+              <clipPath id="intro-heart-right">
+                <path d="M200 82 C249 -2 373 19 373 116 C373 194 288 256 200 322 Z" />
+              </clipPath>
+              <linearGradient id="intro-heart-gold" x2="85%" y2="100%">
+                <stop offset="0" stopColor="#9b7134" />
+                <stop offset=".38" stopColor="#fae6b5" />
+                <stop offset=".65" stopColor="#ba8743" />
+                <stop offset="1" stopColor="#edd4a0" />
+              </linearGradient>
+            </defs>
+            <g className="invitation__intro-half invitation__intro-half--left">
+              <image href={girlSilhouette} x="27" y="17" width="174" height="305"
+                preserveAspectRatio="xMidYMid slice" clipPath="url(#intro-heart-left)" />
+            </g>
+            <g className="invitation__intro-half invitation__intro-half--right">
+              <image href={manSilhouette} x="199" y="17" width="174" height="305"
+                preserveAspectRatio="xMidYMid slice" clipPath="url(#intro-heart-right)" />
+            </g>
+            <path
+              className="invitation__intro-outline"
+              d="M200 322 C112 256 27 194 27 116 C27 19 151 -2 200 82 C249 -2 373 19 373 116 C373 194 288 256 200 322 Z"
+              pathLength="1"
+              fill="none"
+              stroke="url(#intro-heart-gold)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="invitation__intro-names">
+            {invitation.groom} <span aria-hidden="true">♥</span> {invitation.bride}
+          </span>
+          <span className="invitation__intro-skip">청첩장 보기</span>
+        </button>
       )}
       <div className="invitation__glass">
         <time className="invitation__ornament" dateTime={invitation.date}>
