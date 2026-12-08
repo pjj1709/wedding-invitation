@@ -60,6 +60,7 @@ const accountGroups = [
     ],
   },
 ]
+const firstAlbumPhoto = 3
 
 const seoulDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Seoul',
@@ -302,6 +303,16 @@ function WeddingCalendar({ date }: { date: string }) {
   )
 }
 
+function ProtectedPhoto({ src, alt, className, loading }: {
+  src: string; alt: string; className?: string; loading?: 'lazy'
+}) {
+  return (
+    <span className="protected-photo">
+      <img src={src} alt={alt} className={className} loading={loading} draggable={false} />
+    </span>
+  )
+}
+
 function App() {
   const [colorTheme] = useState<ColorTheme>(
     () => colorThemes[Math.floor(Math.random() * colorThemes.length)],
@@ -309,6 +320,7 @@ function App() {
   const [introVisible, setIntroVisible] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [copyFeedback, setCopyFeedback] = useState('')
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null)
+  const gestureStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     if (!introVisible) return
@@ -324,7 +336,7 @@ function App() {
         state !== null &&
         'weddingGalleryIndex' in state &&
         typeof state.weddingGalleryIndex === 'number' &&
-        state.weddingGalleryIndex >= 0 &&
+        state.weddingGalleryIndex >= firstAlbumPhoto &&
         state.weddingGalleryIndex < gallery.length
       ) {
         setActivePhotoIndex(state.weddingGalleryIndex)
@@ -364,6 +376,14 @@ function App() {
     setActivePhotoIndex(index)
   }
 
+  function moveGalleryPhoto(step: -1 | 1) {
+    if (activePhotoIndex === null) return
+    const next = activePhotoIndex + step
+    if (next < firstAlbumPhoto || next >= gallery.length) return
+    window.history.replaceState({ weddingGalleryIndex: next }, '', `#gallery-${next + 1}`)
+    setActivePhotoIndex(next)
+  }
+
   function closeGalleryPhoto() {
     if (activePhotoIndex === null) return
     const state = window.history.state
@@ -390,7 +410,9 @@ function App() {
 
   useEffect(() => {
     const preventPhotoContextMenu = (event: MouseEvent) => {
-      if (event.target instanceof HTMLImageElement) event.preventDefault()
+      if (event.target instanceof Element && event.target.closest('img, .protected-photo, .invitation__intro')) {
+        event.preventDefault()
+      }
     }
     const preventPhotoDrag = (event: DragEvent) => {
       if (event.target instanceof HTMLImageElement) event.preventDefault()
@@ -496,7 +518,7 @@ function App() {
           <span>27&nbsp; | &nbsp;04&nbsp; | &nbsp;10</span>
           <small>SATURDAY</small>
         </time>
-        <img className="invitation__photo invitation__photo--hero" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
+        <ProtectedPhoto className="invitation__photo invitation__photo--hero" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
         <h1 className="invitation__names">
           <span>{invitation.groom}</span>
           <span className="invitation__heart" aria-hidden="true">♥</span>
@@ -513,20 +535,20 @@ function App() {
         <Countdown date={invitation.date} />
         <section className="invitation__section" aria-labelledby="gallery-title">
           <div className="invitation__photo-strip">
-            {gallery.slice(0, 3).map(photo => <img key={photo.src} {...photo} loading="lazy" />)}
+            {gallery.slice(0, firstAlbumPhoto).map(photo => <ProtectedPhoto key={photo.src} {...photo} loading="lazy" />)}
           </div>
           <h2 id="gallery-title" lang="en">GALLERY</h2>
           <details className="invitation__album">
             <summary className="invitation__button">갤러리 더보기</summary>
             <div className="invitation__album-grid">
-              {gallery.slice(3).map((photo, index) => (
+              {gallery.slice(firstAlbumPhoto).map((photo, index) => (
                 <button
                   key={photo.src}
                   type="button"
                   aria-label={`크게 보기: ${photo.alt}`}
-                  onClick={() => openGalleryPhoto(index + 3)}
+                  onClick={() => openGalleryPhoto(index + firstAlbumPhoto)}
                 >
-                  <img {...photo} loading="lazy" />
+                  <ProtectedPhoto {...photo} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -548,7 +570,7 @@ function App() {
             <p>박복영 · 홍미자 의 아들 정진</p>
             <p>윤재호 · 이은경 의 딸 수빈</p>
           </div>
-          <img className="invitation__photo" src={familyPhoto} alt="예비부부 웨딩 사진 018" loading="lazy" />
+          <ProtectedPhoto className="invitation__photo" src={familyPhoto} alt="예비부부 웨딩 사진 018" loading="lazy" />
           <div className="invitation__details invitation__details--bottom">
             <time dateTime={invitation.date}>{invitation.dateLabel}</time>
             <p>{invitation.venue}</p>
@@ -589,11 +611,41 @@ function App() {
             aria-label="사진 보기 닫기"
             onClick={closeGalleryPhoto}
           />
-          <section className="gallery-lightbox__dialog" role="dialog" aria-modal="true" aria-label="갤러리 사진">
-            <button type="button" className="gallery-lightbox__close" onClick={closeGalleryPhoto}>
+          <section className="gallery-lightbox__dialog" role="dialog" aria-modal="true" aria-label="갤러리 사진"
+            onKeyDown={event => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault()
+                moveGalleryPhoto(event.key === 'ArrowLeft' ? -1 : 1)
+              }
+            }}
+          >
+            <button type="button" className="gallery-lightbox__close" onClick={closeGalleryPhoto} autoFocus>
               닫기
             </button>
-            <img src={gallery[activePhotoIndex].src} alt={gallery[activePhotoIndex].alt} />
+            <div className="gallery-lightbox__slide"
+              onTouchStart={event => {
+                const touch = event.touches[0]
+                gestureStart.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+              }}
+              onTouchCancel={() => { gestureStart.current = null }}
+              onTouchEnd={event => {
+                const start = gestureStart.current
+                gestureStart.current = null
+                if (!start || event.touches.length) return
+                const touch = event.changedTouches[0]
+                const distance = touch.clientX - start.x
+                if (Math.abs(distance) >= 45 && Math.abs(distance) > Math.abs(touch.clientY - start.y) * 1.4) {
+                  moveGalleryPhoto(distance > 0 ? -1 : 1)
+                }
+              }}
+            >
+              <ProtectedPhoto {...gallery[activePhotoIndex]} />
+            </div>
+            <div className="gallery-lightbox__controls" aria-label="사진 이동">
+              <button type="button" disabled={activePhotoIndex === firstAlbumPhoto} onClick={() => moveGalleryPhoto(-1)}>이전</button>
+              <span role="status">{activePhotoIndex - firstAlbumPhoto + 1} / {gallery.length - firstAlbumPhoto}</span>
+              <button type="button" disabled={activePhotoIndex === gallery.length - 1} onClick={() => moveGalleryPhoto(1)}>다음</button>
+            </div>
           </section>
         </div>
       )}
