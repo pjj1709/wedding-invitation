@@ -313,6 +313,38 @@ function ProtectedPhoto({ src, alt, className, loading }: {
   )
 }
 
+function WeddingMusic() {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [active, setActive] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function toggleMusic() {
+    const player = audio.current
+    if (!player) return
+    if (!player.paused) {
+      player.pause()
+      return
+    }
+    setError(false)
+    try {
+      await player.play()
+    } catch {
+      setError(true)
+    }
+  }
+
+  return (
+    <div className="invitation__music">
+      <audio ref={audio} src={`${import.meta.env.BASE_URL}bensound-buddy.mp3`} autoPlay loop preload="auto"
+        onPlaying={() => setActive(true)} onPause={() => setActive(false)} />
+      <button type="button" className="invitation__music-toggle" aria-pressed={active} onClick={() => void toggleMusic()}>
+        <span aria-hidden="true">♫</span> 음악 {active ? '끄기' : '켜기'}
+      </button>
+      {error && <p className="invitation__music-error" role="status">음악을 재생하지 못했어요.</p>}
+    </div>
+  )
+}
+
 function App() {
   const [colorTheme] = useState<ColorTheme>(
     () => colorThemes[Math.floor(Math.random() * colorThemes.length)],
@@ -513,6 +545,7 @@ function App() {
           <span className="invitation__intro-skip">청첩장 보기</span>
         </button>
       )}
+      {!introVisible && <WeddingMusic />}
       <div className="invitation__glass">
         <time className="invitation__ornament" dateTime={invitation.date}>
           <span>27&nbsp; | &nbsp;04&nbsp; | &nbsp;10</span>

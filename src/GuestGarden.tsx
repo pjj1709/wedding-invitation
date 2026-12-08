@@ -9,7 +9,56 @@ const lanes = [
   ['24%', '65%'], ['76%', '65%'],
   ['24%', '89%'], ['76%', '89%'],
 ]
-const flowers = [[10, 15], [86, 17], [16, 53], [84, 56], [6, 77], [94, 79], [37, 36], [63, 36], [37, 65], [63, 65], [37, 96], [63, 96]]
+const aisleFlowers = [35, 41, 47, 53, 59, 65, 71, 77, 83, 89, 95]
+
+const zelkovaLeaves = [
+  [4, 30, 34, 24], [18, 17, 39, 29], [38, 9, 42, 29],
+  [66, 14, 34, 25], [84, 26, 33, 27], [71, 32, 33, 23],
+  [43, 29, 32, 22], [13, 41, 28, 20],
+]
+
+function Zelkova({ mirrored = false }: { mirrored?: boolean }) {
+  return (
+    <svg className={`guest-garden__zelkova${mirrored ? ' guest-garden__zelkova--right' : ''}`}
+      viewBox="0 0 120 108" aria-hidden="true" shapeRendering="crispEdges">
+      <ellipse cx="58" cy="101" rx="44" ry="6" fill="#567d4e" opacity=".48" />
+      <path fill="#52493e" d="M32 101l14-7 4-15-1-10-14-10-12-2-9-9 9-2 7 5 12 3 9 6-1-13-6-12 7-4 8 15 2 10 7-10 2-16 8 2-2 15 11-6 16-4 3 7-14 6-15 9-7 13 1 17 4 5 13 7H69l-9-5-7 5z" />
+      <path fill="#80715c" d="M44 97l10-7 2-19-4-8-13-9 9 4 11 9 9-13 9-6-7 9-7 15-2 18 5 7-8-4-7 5z" />
+      <path fill="#a5967a" d="M54 79h5v5h-5zm11-14h4v5h-4zM50 91h5v4h-5zm-17-37h5v2h-5z" />
+      {zelkovaLeaves.map(([x, y, width, height], index) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${width / 36} ${height / 26})`}>
+          <path fill="#365a3c" d="M0 10h4V6h6V2h9V0h9v3h5v5h3v10h-4v5h-7v3H10v-3H5v-4H0z" />
+          <path fill={index % 2 ? '#6b9452' : '#567e45'} d="M4 10h4V6h9V3h10v3h5v5h2v6h-6v4H15v2H9v-5H4z" />
+          <path fill="#99b46b" d="M9 9h6V6h9v4h-6v3H9zm15 6h4v3h-4zM7 15h4v3H7z" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function GardenSeating({ umbrella = false }: { umbrella?: boolean }) {
+  return (
+    <svg viewBox="0 0 112 76" aria-hidden="true" shapeRendering="crispEdges">
+      <ellipse cx="56" cy="65" rx="52" ry="10" fill="#557849" opacity=".28" />
+      <path fill="#e9e5d4" d="M7 44h18v10H7zm80 0h18v10H87zM23 62h18v9H23zm48 0h18v9H71z" />
+      <path fill="#fffdf2" d="M6 41h20v4H6zM86 41h20v4H86zM22 59h20v4H22zm48 0h20v4H70zM8 47h4v13H8zm13 0h4v13h-4zm67 0h4v13h-4zm13 0h4v13h-4zM24 64h4v10h-4zm13 0h4v10h-4zm35 0h4v10h-4zm13 0h4v10h-4z" />
+      <path fill="#d8d1b4" d="M32 42h48v20H32z" />
+      <path fill="#f7f1dd" d="M32 41h48v15h-6v7H38v-6h-6z" />
+      <path fill="#fffdf2" d="M37 34h38v4h6v9h-7v4H38v-4h-7v-9h6z" />
+      {umbrella ? (
+        <>
+          <path fill="#bba17c" d="M54 13h4v30h-4z" />
+          <path fill="#ded4b9" d="M13 22h86v6H13z" />
+          <path fill="#fffaf0" d="M50 4h12v3h10v4h11v4h10v5h6v4H13v-4h6v-5h10v-4h11V7h10z" />
+          <path fill="#eee4c9" d="M51 8h4v4h-4v5h-6v7H33v-4h7v-5h6v-4h5zm10 0h-4v4h4v5h6v7h12v-4h-7v-5h-6v-4h-5z" />
+        </>
+      ) : (
+        <path fill="#839765" d="M49 39h14v5H49z" />
+      )}
+      {!umbrella && <path fill="#db9b9c" d="M50 34h4v5h-4zm5-3h5v6h-5zm5 4h4v5h-4z" />}
+    </svg>
+  )
+}
 
 export function GuestAvatar({ avatar, wedding }: { avatar: string; wedding?: 'bride' | 'groom' }) {
   const [style, variant] = avatar.split(':')
@@ -46,6 +95,8 @@ export function GuestGarden({ messages }: { messages: GuestMessage[] }) {
   return (
     <div className="guest-garden">
       <div className="guest-garden__map" role="group" aria-label="축하 정원">
+        <Zelkova />
+        <Zelkova mirrored />
         <div className="guest-garden__path" aria-hidden="true" />
         <div className="guest-garden__stage">
           <div className="guest-garden__arch" aria-hidden="true">
@@ -58,11 +109,17 @@ export function GuestGarden({ messages }: { messages: GuestMessage[] }) {
             <div><GuestAvatar avatar="woman:5" wedding="bride" /><span>수빈</span></div>
           </div>
         </div>
-        <div className="guest-garden__decor" aria-hidden="true">
-          <i /><i /><i /><i />
+        <div className="guest-garden__seating" aria-hidden="true">
+          <GardenSeating umbrella />
+          <GardenSeating umbrella />
+          <GardenSeating />
+          <GardenSeating />
         </div>
-        {flowers.map(([x, y]) => (
-          <span key={`${x}-${y}`} className="guest-garden__flower" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true" />
+        {aisleFlowers.map((y, index) => (
+          <div key={y} className="guest-garden__flower-row" style={{ top: `${y}%` }} aria-hidden="true">
+            <span className="guest-garden__flower" style={{ translate: `${index % 3 - 1}px` }} />
+            <span className="guest-garden__flower" style={{ translate: `${1 - index % 3}px` }} />
+          </div>
         ))}
         {visible.map((entry, index) => (
           <div

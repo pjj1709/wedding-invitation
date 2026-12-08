@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import mapPhoto from './assets/directions-map.jpg'
 
+const mapPhotoAlt = '예식장 주변 주차장 및 접근 안내 지도'
+
 const venue = {
   name: '평택 JnJ 아트컨벤션웨딩홀',
   address: '경기 평택시 비전5로 20-46',
@@ -31,6 +33,7 @@ const sdkWindow = globalThis as typeof globalThis & { naver?: { maps: NaverMaps 
 
 export default function Directions() {
   const mapElement = useRef<HTMLDivElement>(null)
+  const mapDialog = useRef<HTMLDialogElement>(null)
   const [mapReady, setMapReady] = useState(false)
   const [kakao, setKakao] = useState<Kakao>()
   const [navigationError, setNavigationError] = useState('')
@@ -119,12 +122,18 @@ export default function Directions() {
         </div>
       </nav>
       <p className="directions__parking-label">주차 안내</p>
-      <img
-        className="directions__map-photo"
-        src={mapPhoto}
-        alt="예식장 주변 주차장 및 접근 안내 지도"
-        loading="lazy"
-      />
+      <button type="button" className="directions__map-trigger protected-photo" aria-label="주차 안내 약도 크게 보기"
+        aria-haspopup="dialog" onClick={() => mapDialog.current?.showModal()}>
+        <img className="directions__map-photo" src={mapPhoto} alt={mapPhotoAlt} loading="lazy" draggable={false} />
+      </button>
+      <dialog className="directions__map-dialog" ref={mapDialog} aria-label="주차 안내 약도">
+        <form method="dialog">
+          <button type="submit" className="gallery-lightbox__close" autoFocus>닫기</button>
+        </form>
+        <div className="protected-photo">
+          <img src={mapPhoto} alt={mapPhotoAlt} loading="lazy" draggable={false} />
+        </div>
+      </dialog>
       <div className="directions__transit">
         <section className="directions__transit-group" aria-labelledby="transit-pyeongtaek-title">
           <h3 id="transit-pyeongtaek-title">[1호선 평택역 1번출구]</h3>
