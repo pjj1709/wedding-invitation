@@ -71,7 +71,7 @@ export default {
       const rate = await env.WRITE_LIMIT.limit({ key: client })
       if (!rate.success) return json({ error: 'rate_limited' }, 429)
       const body = await readBody(request)
-      if (!validText(body?.password, match ? 1 : 8, 80)) return json({ error: 'invalid_input' }, 400)
+      if (!validText(body?.password, match ? 1 : 5, 80)) return json({ error: 'invalid_input' }, 400)
 
       if (match) {
         const id = match[1]

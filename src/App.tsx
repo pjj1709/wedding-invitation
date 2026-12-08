@@ -233,7 +233,7 @@ function Guestbook() {
       <form className="guestbook__form" onSubmit={submitMessage}>
         <div hidden><input name="website" tabIndex={-1} autoComplete="off" aria-label="웹사이트" /></div>
         <label>이름<input name="name" required maxLength={40} autoComplete="name" /></label>
-        <label>삭제용 비밀번호 (8자 이상)<input name="password" type="password" required minLength={8} maxLength={80} autoComplete="new-password" /></label>
+        <label>삭제용 비밀번호 (5자 이상)<input name="password" type="password" required minLength={5} maxLength={80} autoComplete="new-password" /></label>
         <label>메시지<textarea name="message" required maxLength={500} rows={4} /></label>
         <fieldset className="guestbook__avatar-picker" disabled={pending}>
           <legend>캐릭터 선택</legend>
