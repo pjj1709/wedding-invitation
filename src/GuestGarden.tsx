@@ -4,6 +4,36 @@ export type GuestMessage = { id: string; name: string; message: string; avatar?:
 
 const hairColors = ['#382827', '#704735', '#a16a41', '#292b42']
 const outfitColors = ['#976080', '#557d70', '#575e99', '#ab693e', '#53607a', '#847048']
+const feminineHair = [
+  'M6 1h8v2h3v10h-2V8h-2V6H7v2H5v5H3V3h3z',
+  'M9 0h5v2h2v2h2v5h-3V7h-3V5H8v2H5v4H3V5h2V3h4z',
+  'M5 1h10v2h2v4h2v7h-3v2h-3v-4h2V8h-2V6H7v2H5v4h2v4H4v-2H1V7h2V3h2z',
+  'M6 1h10v3h2v6h-3V8h-4V6H8v2H5v3H3V4h3zM15 11h3v6h-3z',
+]
+const masculineHair = [
+  'M6 2h10v2h2v6h-3V8h-4V6H8v2H5v3H3V4h3z',
+  'M6 2h2V0h7v2h2v3h1v6h-3V8h-2V6H7v2H5v2H3V5h3z',
+  'M5 2h3V1h5v1h4v2h2v6h-4V8h-2V7H7v1H5v2H2V4h3z',
+  'M5 1h10v2h3v8h-3V8h-2V6h-3V5H7v2H5v4H3V3h2z',
+]
+const skirt = 'M5 13h10v5h1v4H4v-4h1z'
+const trousers = 'M5 13h10v9h-4v-3H9v3H5z'
+const feminineOutfits = [
+  { body: skirt, detail: 'M7 13h6v2H7zm-2 5h10v1H5z' },
+  { body: trousers, detail: 'M6 13h2v2h1v4H7v-3H6zm6 0h2v3h-1v3h-2v-4h1z' },
+  { body: 'M4 13h12v4h-2v5H6v-5H4z', detail: 'M6 13h8v2h-3v4H9v-4H6z' },
+  { body: 'M6 13h8v4h2v5H4v-5h2z', detail: 'M6 16h8v1H6zm-1 3h10v1H5z' },
+  { body: trousers, detail: 'M7 13h6v2h-2v4H9v-4H7zm6 4h2v1h-2z' },
+  { body: 'M5 13h10v4h1v3h-2v2h-3v-2H9v2H6v-2H4v-3h1z', detail: 'M8 13h4v2h-1v3H9v-3H8zm-2 5h2v1H6z' },
+]
+const masculineOutfits = [
+  { body: trousers, detail: 'M7 13h6v2h-2v4H9v-4H7zm6 4h2v1h-2z' },
+  { body: trousers, detail: 'M6 13h2v2h1v4H7v-3H6zm6 0h2v3h-1v3h-2v-4h1z' },
+  { body: 'M4 13h12v4h-2v5h-3v-4H9v4H6v-5H4z', detail: 'M6 13h8v2h-3v4H9v-4H6z' },
+  { body: trousers, detail: 'M7 13h2v1h2v-1h2v3H7zm2 4h2v2H9z' },
+  { body: 'M5 13h10v4h1v3h-2v2h-3v-2H9v2H6v-2H4v-3h1z', detail: 'M8 13h4v2h-1v3H9v-3H8zm-2 5h2v1H6z' },
+  { body: trousers, detail: 'M6 13h8v2H6zm1 4h6v1H7zm2 2h2v1H9z' },
+]
 const lanes = [
   ['24%', '41%'], ['76%', '41%'],
   ['24%', '65%'], ['76%', '65%'],
@@ -64,20 +94,26 @@ export function GuestAvatar({ avatar, wedding }: { avatar: string; wedding?: 'br
   const [style, variant] = avatar.split(':')
   const index = Number(variant) || 0
   const hair = hairColors[index % hairColors.length]
-  const outfit = wedding === 'bride' ? '#fff7e4' : wedding === 'groom' ? '#2f3548' : outfitColors[Math.floor(index / hairColors.length) % outfitColors.length]
+  const outfitIndex = Math.floor(index / hairColors.length) % outfitColors.length
+  const outfit = wedding === 'bride' ? '#fff7e4' : wedding === 'groom' ? '#2f3548' : outfitColors[outfitIndex]
   const skin = wedding === 'groom' ? '#edc4a7' : wedding === 'bride' ? '#f3cdb9' : ['#f5cfad', '#e8b28e', '#bd805b'][index % 3]
-  const dress = style === 'woman'
+  const feminine = style === 'woman'
+  const guestOutfit = (feminine ? feminineOutfits : masculineOutfits)[outfitIndex]
+  const hairPath = wedding === 'bride' ? 'M6 1h8v2h3v12H3V3h3z'
+    : wedding === 'groom' ? 'M6 2h9v2h2v8H3V4h3z'
+      : (feminine ? feminineHair : masculineHair)[index % hairColors.length]
 
   return (
     <svg className="guest-avatar" viewBox="0 0 20 25" shapeRendering="crispEdges" aria-hidden="true">
       <ellipse cx="10" cy="24" rx="8" ry="1" fill="#283c36" opacity=".26" />
       {wedding === 'bride' && <path fill="#f4e6f2" d="M4 4h12v3h2v13h-3V9H5v11H2V7h2z" />}
-      <path fill={hair} d={dress ? 'M6 1h8v2h3v12H3V3h3z' : 'M6 2h9v2h2v8H3V4h3z'} />
+      <path fill={hair} d={hairPath} />
       <path fill={skin} d="M5 8h2V6h6v2h2v5H5zM3 16h2v3H3zM15 16h2v3h-2z" />
       <path fill="#342b33" d="M6 9h1v2H6zm7 0h1v2h-1zM5 22h4v2H5zm6 0h4v2h-4z" />
       <path fill="#b7676b" d="M9 11h2v1H9z" />
-      <path fill={outfit} d={dress ? 'M5 13h10v5h1v4H4v-4h1z' : 'M5 13h10v9h-4v-3H9v3H5z'} />
-      <path fill="#fff3da" d={dress ? 'M5 17h10v1H5zM14 4h2v2h-2z' : 'M8 13h4v2h-1v3H9v-3H8z'} />
+      <path fill={outfit} d={wedding ? feminine ? skirt : trousers : guestOutfit.body} />
+      <path fill="#fff3da" d={wedding === 'bride' ? 'M5 17h10v1H5zM14 4h2v2h-2z'
+        : wedding === 'groom' ? 'M8 13h4v2h-1v3H9v-3H8z' : guestOutfit.detail} />
       {wedding === 'bride' && <path fill="#c57792" d="M13 4h3v2h-3zM12 16h4v3h-4z" />}
       {wedding === 'groom' && <path fill="#ad6879" d="M8 13h1v1h2v-1h1v3H8zM13 16h1v1h-1z" />}
     </svg>
@@ -86,11 +122,9 @@ export function GuestAvatar({ avatar, wedding }: { avatar: string; wedding?: 'br
 
 export function GuestGarden({ messages }: { messages: GuestMessage[] }) {
   const [page, setPage] = useState(0)
-  const [openId, setOpenId] = useState<string>()
   const totalPages = Math.max(1, Math.ceil(messages.length / lanes.length))
   const currentPage = Math.min(page, totalPages - 1)
   const visible = messages.slice(currentPage * lanes.length, (currentPage + 1) * lanes.length)
-  const active = visible.find(entry => entry.id === openId) ?? visible[0]
 
   return (
     <div className="guest-garden">
@@ -123,15 +157,15 @@ export function GuestGarden({ messages }: { messages: GuestMessage[] }) {
         ))}
         {visible.map((entry, index) => (
           <div
-            className={`guest-garden__walker${active?.id === entry.id ? ' guest-garden__walker--speaking' : ''}`}
+            className="guest-garden__walker"
             key={entry.id}
             style={{ left: lanes[index][0], top: lanes[index][1], animationDelay: `-${index * 1.7}s` }}
           >
-            {active?.id === entry.id && <p className="guest-garden__bubble">{entry.message}</p>}
-            <button type="button" onClick={() => setOpenId(entry.id)} aria-label={`${entry.name}님의 축하 메시지`} aria-pressed={active?.id === entry.id}>
+            <p className="guest-garden__bubble" tabIndex={0} aria-label={`${entry.name}님의 축하 메시지`}>{entry.message}</p>
+            <div className="guest-garden__walker-avatar">
               <GuestAvatar avatar={entry.avatar ?? `man:${entry.id.charCodeAt(0) % 24}`} />
               <span>{entry.name}</span>
-            </button>
+            </div>
           </div>
         ))}
         {messages.length === 0 && <p className="guest-garden__empty">첫 축하 메시지로 정원을 채워 주세요.</p>}

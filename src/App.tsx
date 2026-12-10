@@ -28,7 +28,8 @@ const invitation = {
   groom: '박정진',
   bride: '윤수빈',
   date: '2027-04-10',
-  dateLabel: '2027.04.10 토요일',
+  dateLabel: '2027.04.10 토요일 오전 11:00',
+  dateTime: '2027-04-10T11:00:00+09:00',
   venue: '평택 JnJ 아트컨벤션웨딩홀 2층 카넬리안노아',
 }
 
@@ -105,6 +106,17 @@ function Guestbook() {
   const [feedback, setFeedback] = useState('')
   const [pending, setPending] = useState(false)
   const [deleteId, setDeleteId] = useState<string>()
+
+  function drawAvatar(style: 'woman' | 'man') {
+    const draw = Math.random()
+    setAvatar(current => {
+      const previous = current?.startsWith(`${style}:`) ? Number(current.split(':')[1]) : undefined
+      const variant = previous === undefined
+        ? Math.floor(draw * 24)
+        : (previous + 1 + Math.floor(draw * 23)) % 24
+      return `${style}:${variant}`
+    })
+  }
 
   useEffect(() => {
     if (!apiUrl) return
@@ -237,11 +249,21 @@ function Guestbook() {
         <label>메시지<textarea name="message" required maxLength={500} rows={4} /></label>
         <fieldset className="guestbook__avatar-picker" disabled={pending}>
           <legend>캐릭터 선택</legend>
-          {([['woman', '여자'], ['man', '남자']] as const).map(([style, label]) => (
-            <button key={style} type="button" aria-pressed={avatar?.startsWith(style + ':') ?? false}
-              onClick={() => setAvatar(`${style}:${Math.floor(Math.random() * 24)}`)}>{label}</button>
-          ))}
-          {avatar && <span role="img" aria-label="생성된 캐릭터"><GuestAvatar avatar={avatar} /></span>}
+          <div className="guestbook__avatar-options">
+            {([['woman', '여자'], ['man', '남자']] as const).map(([style, label]) => (
+              <button key={style} type="button" aria-pressed={avatar?.startsWith(style + ':') ?? false}
+                onClick={() => drawAvatar(style)}>{label}</button>
+            ))}
+          </div>
+          {avatar ? (
+            <div className="guestbook__avatar-preview">
+              <span key={avatar} role="img" aria-label="생성된 캐릭터"><GuestAvatar avatar={avatar} /></span>
+              <button type="button" className="guestbook__avatar-reroll"
+                onClick={() => drawAvatar(avatar.startsWith('woman:') ? 'woman' : 'man')}>
+                <span aria-hidden="true">↻ </span>다시 뽑기
+              </button>
+            </div>
+          ) : <p className="guestbook__note">여자 또는 남자를 고르면 캐릭터가 무작위로 정해져요.</p>}
         </fieldset>
         <button className="invitation__button" disabled={(!apiUrl && !localGuestbook) || loading || loadError || pending}>축하 메시지 남기기</button>
       </form>
@@ -561,7 +583,7 @@ function App() {
           저희 두 사람의 결혼식에 초대합니다.
         </p>
         <div className="invitation__details">
-          <time dateTime={invitation.date}>{invitation.dateLabel}</time>
+          <time dateTime={invitation.dateTime}>{invitation.dateLabel}</time>
           <p>{invitation.venue}</p>
         </div>
         <WeddingCalendar date={invitation.date} />
@@ -605,7 +627,7 @@ function App() {
           </div>
           <ProtectedPhoto className="invitation__photo" src={familyPhoto} alt="예비부부 웨딩 사진 018" loading="lazy" />
           <div className="invitation__details invitation__details--bottom">
-            <time dateTime={invitation.date}>{invitation.dateLabel}</time>
+            <time dateTime={invitation.dateTime}>{invitation.dateLabel}</time>
             <p>{invitation.venue}</p>
             <p className="guestbook__note">신부대기실은 3층에 위치하고 있습니다.</p>
           </div>
