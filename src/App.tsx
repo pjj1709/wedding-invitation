@@ -575,9 +575,9 @@ function App() {
         </time>
         <ProtectedPhoto className="invitation__photo invitation__photo--hero" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
         <h1 className="invitation__names">
-          <span>{invitation.groom}</span>
+          <span className="invitation__name"><small lang="en">GROOM</small>{invitation.groom}</span>
           <span className="invitation__heart" aria-hidden="true">♥</span>
-          <span>{invitation.bride}</span>
+          <span className="invitation__name"><small lang="en">BRIDE</small>{invitation.bride}</span>
         </h1>
         <p className="invitation__message">
           저희 두 사람의 결혼식에 초대합니다.
@@ -590,7 +590,9 @@ function App() {
         <Countdown date={invitation.date} />
         <section className="invitation__section" aria-labelledby="gallery-title">
           <div className="invitation__photo-strip">
-            {gallery.slice(0, firstAlbumPhoto).map(photo => <ProtectedPhoto key={photo.src} {...photo} loading="lazy" />)}
+            {[gallery[0], gallery[12], gallery[3]].map(photo => (
+              <ProtectedPhoto key={photo.src} {...photo} loading="lazy" />
+            ))}
           </div>
           <h2 id="gallery-title" lang="en">GALLERY</h2>
           <details className="invitation__album">
@@ -616,14 +618,15 @@ function App() {
             <span>이제 같은 곳을 바라보며 평생을 약속합니다.</span>
             <span>저희의 새로운 시작을 함께 축복해 주세요.</span>
           </p>
-          <div className="invitation__couple">
-            <span><small lang="en">GROOM</small>{invitation.groom}</span>
-            <span className="invitation__heart" aria-hidden="true">♥</span>
-            <span><small lang="en">BRIDE</small>{invitation.bride}</span>
-          </div>
           <div className="invitation__families">
-            <p>박복영 · 홍미자 의 아들 정진</p>
-            <p>윤재호 · 이은경 의 딸 수빈</p>
+            <p>
+              <span>박복영 · 홍미자의</span>{' '}<span>아들</span>{' '}
+              <span>정진</span>
+            </p>
+            <p>
+              <span>윤재호 · 이은경의</span>{' '}<span> 딸</span>{' '}
+              <span>수빈</span>
+            </p>
           </div>
           <ProtectedPhoto className="invitation__photo" src={familyPhoto} alt="예비부부 웨딩 사진 018" loading="lazy" />
           <div className="invitation__details invitation__details--bottom">

@@ -121,11 +121,23 @@ export default function Directions() {
           <a className="invitation__button" href={naverNavigation}>네이버지도</a>
         </div>
       </nav>
-      <p className="directions__parking-label">주차 안내</p>
-      <button type="button" className="directions__map-trigger protected-photo" aria-label="주차 안내 약도 크게 보기"
-        aria-haspopup="dialog" onClick={() => mapDialog.current?.showModal()}>
-        <img className="directions__map-photo" src={mapPhoto} alt={mapPhotoAlt} loading="lazy" draggable={false} />
-      </button>
+      <section className="directions__parking" aria-labelledby="parking-title">
+        <h3 id="parking-title">주차 안내</h3>
+        <p>본관 주차장은 <strong>혼주 전용</strong>입니다.</p>
+        <ul className="directions__parking-list">
+          <li><strong>P1</strong> 골든타워</li>
+          <li><strong>P2</strong> 시계탑</li>
+          <li><strong>P3</strong> J타워</li>
+          <li><strong>P4</strong> 제1공영주차장</li>
+          <li><strong>P5</strong> 제2공영주차장</li>
+          <li><strong>P6</strong> 평택세무서 인근</li>
+        </ul>
+        <button type="button" className="directions__map-trigger protected-photo"
+          aria-haspopup="dialog" onClick={() => mapDialog.current?.showModal()}>
+          <img className="directions__map-photo" src={mapPhoto} alt="" loading="lazy" draggable={false} />
+          <span>주차 약도 크게 보기</span>
+        </button>
+      </section>
       <dialog className="directions__map-dialog" ref={mapDialog} aria-label="주차 안내 약도">
         <form method="dialog">
           <button type="submit" className="gallery-lightbox__close" autoFocus>닫기</button>
