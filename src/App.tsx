@@ -18,7 +18,7 @@ import galleryPhoto012 from './assets/wed-012.jpg'
 import galleryPhoto013 from './assets/wed-013.jpg'
 import galleryPhoto014 from './assets/wed-014.jpg'
 import galleryPhoto015 from './assets/wed-015.jpg'
-import galleryPhoto016 from './assets/wed-016.jpg'
+import galleryPhoto016 from './assets/wed-016-white.png'
 import galleryPhoto017 from './assets/wed-017.jpg'
 import familyPhoto from './assets/wed-018.jpg'
 import girlSilhouette from './assets/girl-sol.jpg'
@@ -61,7 +61,12 @@ const accountGroups = [
     ],
   },
 ]
-const firstAlbumPhoto = 3
+const featuredPhotoIndices = [0, 12, 3]
+const albumPhotoIndices = [6, 15, 10, 9, 5, 2, 8, 11, 14, 13, 7, 16]
+const galleryPhotoIndices = [
+  ...featuredPhotoIndices,
+  ...albumPhotoIndices.filter(index => !featuredPhotoIndices.includes(index)),
+]
 
 const seoulDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Seoul',
@@ -357,7 +362,7 @@ function WeddingMusic() {
 
   return (
     <div className="invitation__music">
-      <audio ref={audio} src={`${import.meta.env.BASE_URL}bensound-buddy.mp3`} autoPlay loop preload="auto"
+      <audio ref={audio} src={`${import.meta.env.BASE_URL}CloudyWaltz.mp3`} autoPlay loop preload="auto"
         onPlaying={() => setActive(true)} onPause={() => setActive(false)} />
       <button type="button" className="invitation__music-toggle" aria-pressed={active} onClick={() => void toggleMusic()}>
         <span aria-hidden="true">♫</span> 음악 {active ? '끄기' : '켜기'}
@@ -374,6 +379,7 @@ function App() {
   const [introVisible, setIntroVisible] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [copyFeedback, setCopyFeedback] = useState('')
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null)
+  const galleryPosition = activePhotoIndex === null ? -1 : galleryPhotoIndices.indexOf(activePhotoIndex)
   const gestureStart = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
@@ -390,8 +396,7 @@ function App() {
         state !== null &&
         'weddingGalleryIndex' in state &&
         typeof state.weddingGalleryIndex === 'number' &&
-        state.weddingGalleryIndex >= firstAlbumPhoto &&
-        state.weddingGalleryIndex < gallery.length
+        galleryPhotoIndices.includes(state.weddingGalleryIndex)
       ) {
         setActivePhotoIndex(state.weddingGalleryIndex)
       } else {
@@ -431,9 +436,9 @@ function App() {
   }
 
   function moveGalleryPhoto(step: -1 | 1) {
-    if (activePhotoIndex === null) return
-    const next = activePhotoIndex + step
-    if (next < firstAlbumPhoto || next >= gallery.length) return
+    if (galleryPosition < 0) return
+    const next = galleryPhotoIndices[galleryPosition + step]
+    if (next === undefined) return
     window.history.replaceState({ weddingGalleryIndex: next }, '', `#gallery-${next + 1}`)
     setActivePhotoIndex(next)
   }
@@ -590,22 +595,29 @@ function App() {
         <Countdown date={invitation.date} />
         <section className="invitation__section" aria-labelledby="gallery-title">
           <div className="invitation__photo-strip">
-            {[gallery[0], gallery[12], gallery[3]].map(photo => (
-              <ProtectedPhoto key={photo.src} {...photo} loading="lazy" />
+            {featuredPhotoIndices.map(index => (
+              <button
+                key={gallery[index].src}
+                type="button"
+                aria-label={`크게 보기: ${gallery[index].alt}`}
+                onClick={() => openGalleryPhoto(index)}
+              >
+                <ProtectedPhoto {...gallery[index]} loading="lazy" />
+              </button>
             ))}
           </div>
           <h2 id="gallery-title" lang="en">GALLERY</h2>
           <details className="invitation__album">
             <summary className="invitation__button">갤러리 더보기</summary>
             <div className="invitation__album-grid">
-              {gallery.slice(firstAlbumPhoto).map((photo, index) => (
+              {albumPhotoIndices.map(index => (
                 <button
-                  key={photo.src}
+                  key={gallery[index].src}
                   type="button"
-                  aria-label={`크게 보기: ${photo.alt}`}
-                  onClick={() => openGalleryPhoto(index + firstAlbumPhoto)}
+                  aria-label={`크게 보기: ${gallery[index].alt}`}
+                  onClick={() => openGalleryPhoto(index)}
                 >
-                  <ProtectedPhoto {...photo} loading="lazy" />
+                  <ProtectedPhoto {...gallery[index]} loading="lazy" />
                 </button>
               ))}
             </div>
@@ -700,9 +712,9 @@ function App() {
               <ProtectedPhoto {...gallery[activePhotoIndex]} />
             </div>
             <div className="gallery-lightbox__controls" aria-label="사진 이동">
-              <button type="button" disabled={activePhotoIndex === firstAlbumPhoto} onClick={() => moveGalleryPhoto(-1)}>이전</button>
-              <span role="status">{activePhotoIndex - firstAlbumPhoto + 1} / {gallery.length - firstAlbumPhoto}</span>
-              <button type="button" disabled={activePhotoIndex === gallery.length - 1} onClick={() => moveGalleryPhoto(1)}>다음</button>
+              <button type="button" disabled={galleryPosition === 0} onClick={() => moveGalleryPhoto(-1)}>이전</button>
+              <span role="status">{galleryPosition + 1} / {galleryPhotoIndices.length}</span>
+              <button type="button" disabled={galleryPosition === galleryPhotoIndices.length - 1} onClick={() => moveGalleryPhoto(1)}>다음</button>
             </div>
           </section>
         </div>

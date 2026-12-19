@@ -516,6 +516,7 @@ img,
   object-fit: cover;
 }
 
+.invitation__photo-strip button,
 .invitation__album-grid button {
   display: block;
   min-width: 0;
@@ -527,6 +528,7 @@ img,
   cursor: zoom-in;
 }
 
+.invitation__photo-strip button:focus-visible,
 .invitation__album-grid button:focus-visible,
 .gallery-lightbox button:focus-visible {
   outline: 3px solid var(--color-olive);
