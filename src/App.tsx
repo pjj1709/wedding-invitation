@@ -35,7 +35,7 @@ const invitation = {
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
 const introDuration = 6400
-const colorThemes = ['ivory', 'sage', 'stone'] as const
+const colorThemes = ['ivory', 'sage', 'blossom'] as const
 type ColorTheme = typeof colorThemes[number]
 const gallery = [
   galleryPhoto001, galleryPhoto002, galleryPhoto003, galleryPhoto004, galleryPhoto005,
