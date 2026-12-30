@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './App.css'
 import Directions from './Directions'
 import { GuestAvatar, GuestGarden, type GuestMessage } from './GuestGarden'
-import weddingPhoto from './assets/wedding-cover.jpg'
 import galleryPhoto001 from './assets/wed-001.jpg'
 import galleryPhoto002 from './assets/wed-002.jpg'
 import galleryPhoto003 from './assets/wed-003.jpg'
@@ -578,7 +577,7 @@ function App() {
           <span>27&nbsp; | &nbsp;04&nbsp; | &nbsp;10</span>
           <small>SATURDAY</small>
         </time>
-        <ProtectedPhoto className="invitation__photo invitation__photo--hero" src={weddingPhoto} alt="예비부부의 웨딩 사진" />
+        <ProtectedPhoto className="invitation__photo invitation__photo--hero" src={`${import.meta.env.BASE_URL}wedding-cover.jpg`} alt="예비부부의 웨딩 사진" />
         <h1 className="invitation__names">
           <span className="invitation__name"><small lang="en">GROOM</small>{invitation.groom}</span>
           <span className="invitation__heart" aria-hidden="true">♥</span>
