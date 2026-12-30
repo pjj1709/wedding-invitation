@@ -9,7 +9,6 @@ import galleryPhoto003 from './assets/wed-003.jpg'
 import galleryPhoto004 from './assets/wed-004.jpg'
 import galleryPhoto005 from './assets/wed-005.jpg'
 import galleryPhoto006 from './assets/wed-006.jpg'
-import galleryPhoto007 from './assets/wed-007.jpg'
 import galleryPhoto008 from './assets/wed-008.jpg'
 import galleryPhoto009 from './assets/wed-009.jpg'
 import galleryPhoto010 from './assets/wed-010.jpg'
@@ -39,7 +38,7 @@ const colorThemes = ['ivory', 'sage', 'blossom'] as const
 type ColorTheme = typeof colorThemes[number]
 const gallery = [
   galleryPhoto001, galleryPhoto002, galleryPhoto003, galleryPhoto004, galleryPhoto005,
-  galleryPhoto006, galleryPhoto007, galleryPhoto008, galleryPhoto009, galleryPhoto010,
+  galleryPhoto006, `${import.meta.env.BASE_URL}wed-007.jpg`, galleryPhoto008, galleryPhoto009, galleryPhoto010,
   galleryPhoto011, galleryPhoto012, galleryPhoto013, galleryPhoto014, galleryPhoto015,
   galleryPhoto016, galleryPhoto017,
 ].map((src, index) => ({ src, alt: `예비부부 웨딩 사진 ${String(index + 1).padStart(3, '0')}` }))
@@ -390,7 +389,7 @@ function InvitationShare({ kakao }: { kakao?: Kakao }) {
         content: {
           title: `${invitation.groom}♥${invitation.bride} 결혼합니다.`,
           description: `2027.04.10 AM11:00\n${invitation.venue}`,
-          imageUrl: new URL('wedding-cover.jpg', invitationUrl).href,
+          imageUrl: new URL('wed-007.jpg', invitationUrl).href,
           imageWidth: 800,
           imageHeight: 800,
           link,
