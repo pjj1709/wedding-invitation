@@ -12,6 +12,19 @@ dist
 dist-ssr
 *.local
 
+# Local credentials and Cloudflare development data
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example
+.wrangler/
+*.key
+*.p12
+*.pfx
+*.pem
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
