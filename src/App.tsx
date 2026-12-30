@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './App.css'
 import Directions from './Directions'
+import { useKakao, type Kakao } from './useKakao'
 import { GuestAvatar, GuestGarden, type GuestMessage } from './GuestGarden'
 import galleryPhoto001 from './assets/wed-001.jpg'
 import galleryPhoto002 from './assets/wed-002.jpg'
@@ -371,7 +372,61 @@ function WeddingMusic() {
   )
 }
 
+const invitationUrl = new URL(import.meta.env.BASE_URL, 'https://pjj1709.github.io').href
+
+function InvitationShare({ kakao }: { kakao?: Kakao }) {
+  const [feedback, setFeedback] = useState('')
+
+  function share() {
+    if (!kakao?.Share) {
+      setFeedback('카카오톡 공유를 사용할 수 없어요. 아래에서 링크를 복사해 주세요.')
+      return
+    }
+    const link = { webUrl: invitationUrl, mobileWebUrl: invitationUrl }
+    try {
+      setFeedback('')
+      kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: {
+          title: `${invitation.groom}♥${invitation.bride} 결혼합니다.`,
+          description: `2027.04.10 AM11:00\n${invitation.venue}`,
+          imageUrl: new URL('wedding-cover.jpg', invitationUrl).href,
+          imageWidth: 800,
+          imageHeight: 800,
+          link,
+        },
+        buttons: [{ title: '청첩장 확인', link }],
+      })
+    } catch {
+      setFeedback('공유창을 열지 못했어요. 링크를 복사해 주세요.')
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(invitationUrl)
+      setFeedback('청첩장 링크를 복사했어요.')
+    } catch {
+      setFeedback(`링크를 길게 눌러 복사해 주세요. ${invitationUrl}`)
+    }
+  }
+
+  return (
+    <section className="invitation__section invitation-share" aria-label="청첩장 공유">
+      <button type="button" className="invitation-share__kakao" onClick={share}>
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 2C5.9 2 1 5.8 1 10.5c0 3 2 5.6 5.2 7.1L5 22l5.1-3.1 1.9.1c6.1 0 11-3.8 11-8.5S18.1 2 12 2Z" />
+        </svg>
+        카카오톡으로 공유하기
+      </button>
+      <p role="status">{feedback}</p>
+      <button type="button" onClick={copyLink}>청첩장 링크 복사</button>
+    </section>
+  )
+}
+
 function App() {
+  const kakao = useKakao()
   const [colorTheme] = useState<ColorTheme>(
     () => colorThemes[Math.floor(Math.random() * colorThemes.length)],
   )
@@ -646,7 +701,7 @@ function App() {
             <p className="guestbook__note">신부대기실은 3층에 위치하고 있습니다.</p>
           </div>
         </section>
-        <Directions />
+        <Directions kakao={kakao} />
         <section className="invitation__section" aria-labelledby="gift-title">
           <h2 id="gift-title">마음 전할 곳</h2>
           <div className="invitation__accounts">
@@ -671,6 +726,7 @@ function App() {
           <p className="guestbook__note" role="status">{copyFeedback}</p>
         </section>
         <Guestbook />
+        <InvitationShare kakao={kakao} />
       </div>
       {activePhotoIndex !== null && (
         <div className="gallery-lightbox">

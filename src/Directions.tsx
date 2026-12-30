@@ -1,3 +1,4 @@
+import type { Kakao } from './useKakao'
 import { useEffect, useRef, useState } from 'react'
 import mapPhoto from './assets/directions-map.jpg'
 
@@ -16,26 +17,18 @@ const naverNavigation = `nmap://navigation?dlat=${venue.latitude}&dlng=${venue.l
 const tmapNavigation = `tmap://route?goalx=${venue.longitude}&goaly=${venue.latitude}&goalname=${name}&carType=1`
 const kakaoDirections = `https://map.kakao.com/link/to/${name},${venue.latitude},${venue.longitude}`
 const naverKey = import.meta.env.VITE_NAVER_MAP_KEY_ID?.trim()
-const kakaoKey = import.meta.env.VITE_KAKAO_JAVASCRIPT_KEY?.trim()
 
 type NaverMaps = {
   LatLng: new (lat: number, lng: number) => object
   Map: new (element: HTMLElement, options: { center: object; zoom: number }) => { destroy: () => void }
   Marker: new (options: { map: object; position: object; title: string }) => object
 }
-type Kakao = {
-  init: (key: string) => void
-  isInitialized: () => boolean
-  Navi: { start: (options: { name: string; x: number; y: number; coordType: 'wgs84' }) => void }
-}
+const sdkWindow = globalThis as typeof globalThis & { naver?: { maps: NaverMaps } }
 
-const sdkWindow = globalThis as typeof globalThis & { naver?: { maps: NaverMaps }; Kakao?: Kakao }
-
-export default function Directions() {
+export default function Directions({ kakao }: { kakao?: Kakao }) {
   const mapElement = useRef<HTMLDivElement>(null)
   const mapDialog = useRef<HTMLDialogElement>(null)
   const [mapReady, setMapReady] = useState(false)
-  const [kakao, setKakao] = useState<Kakao>()
   const [navigationError, setNavigationError] = useState('')
 
   useEffect(() => {
@@ -62,31 +55,6 @@ export default function Directions() {
       script.removeEventListener('load', showMap)
       script.remove()
       map?.destroy()
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!kakaoKey) return
-    const key = kakaoKey
-    const script = document.createElement('script')
-    script.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
-    script.integrity = 'sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj'
-    script.crossOrigin = 'anonymous'
-    function initialize() {
-      const sdk = sdkWindow.Kakao
-      if (!sdk) return
-      try {
-        if (!sdk.isInitialized()) sdk.init(key)
-        setKakao(sdk)
-      } catch {
-        setKakao(undefined)
-      }
-    }
-    script.addEventListener('load', initialize)
-    document.head.append(script)
-    return () => {
-      script.removeEventListener('load', initialize)
-      script.remove()
     }
   }, [])
 
